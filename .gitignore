@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+
+# the raw game pages downloaded from Steam (121 MB): python main.py downloads them again
+output/pages/

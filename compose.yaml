@@ -1,0 +1,38 @@
+# docker compose up                    the dashboard on http://localhost:8050 (the data is in the image)
+# docker compose run --rm check        the tests, without internet
+# docker compose run --rm offline      rebuild the database from the saved pages, without any request
+# docker compose run --rm scrape       the real collection on Steam (slow on purpose)
+# docker compose run --rm sql "SELECT rank, name, score FROM game WHERE rank <= 10 ORDER BY rank"
+
+x-app: &app
+  build: .
+  image: steam-open-world
+  volumes:
+    - ./output:/app/output          # the database and the saved pages are shared with the host
+
+services:
+  dashboard:
+    <<: *app
+    ports:
+      - "8050:8050"
+
+  check:
+    <<: *app
+    profiles: [tools]
+    command: ["python", "check.py"]
+
+  offline:
+    <<: *app
+    profiles: [tools]
+    command: ["python", "main.py", "--offline"]
+
+  scrape:
+    <<: *app
+    profiles: [tools]
+    shm_size: 1gb
+    command: ["python", "main.py"]
+
+  sql:
+    <<: *app
+    profiles: [tools]
+    entrypoint: ["python", "-m", "steam.database"]
